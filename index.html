@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trend Collabo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
+header{background:#e50914;padding:20px;text-align:center;font-size:25px;font-weight:bold}
+#nav{display:none;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px;max-width:600px;margin:auto}
+#nav button{margin:0;padding:10px 4px;font-size:12px}
+.screen{display:none;padding:22px;max-width:600px;margin:auto}
+h1,h2{color:#ff454d}
+p{line-height:1.6;overflow-wrap:anywhere}
+a{color:#ff8a8f}
+input,select,textarea{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #444;border-radius:7px;background:#222;color:#fff;font-size:16px}
+button{width:100%;padding:14px;margin:8px 0;border:none;border-radius:7px;background:#e50914;color:#fff;font-weight:bold;font-size:15px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#333}
+.box{background:#202020;padding:17px;margin:15px 0;border-radius:10px;border:1px solid #383838}
+.box h3{color:#ff454d}
+.small{color:#aaa;font-size:13px}
+.price{font-weight:bold;color:#66bb6a}
+.status{font-weight:bold;color:#ffb74d}
+.ok{font-weight:bold;color:#4fc3f7}
+.warn{color:#ffb74d;font-size:13px}
+.code{font-size:22px;font-weight:bold;letter-spacing:2px;background:#333;padding:10px;border-radius:7px;text-align:center}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>TREND COLLABO</header>
+<div id="nav"></div>
+
+<section id="home" class="screen">
+  <h1>Connect. Collaborate. Grow.</h1>
+  <p>Meet talented creators, discover YouTubers, and work together to grow your YouTube channels.</p>
+  <button type="button" onclick="show('language')">GET STARTED</button>
+  <button type="button" class="secondary" onclick="testDb()">TEST DATABASE CONNECTION</button>
+</section>
+
+<section id="language" class="screen">
+  <h2>Choose Your Language</h2>
+  <select id="lang">
+    <option>English</option><option>Kiswahili</option><option>French</option><option>Spanish</option><option>Arabic</option>
+  </select>
+  <button type="button" onclick="chooseLang()">CONTINUE</button>
+  <button type="button" class="secondary" onclick="show('home')">BACK</button>
+</section>
+
+<section id="welcome" class="screen">
+  <h2 id="wTitle"></h2>
+  <p id="wText"></p>
+  <button type="button" onclick="afterWelcome()">CONTINUE</button>
+</section>
+
+<section id="auth" class="screen">
+  <h2>Log in or sign up</h2>
+  <label for="email">Email</label>
+  <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+  <label for="pass">Password (at least 6 characters)</label>
+  <input id="pass" type="password" placeholder="Your password" autocomplete="current-password">
+  <button type="button" onclick="logIn()">LOG IN</button>
+  <button type="button" class="secondary" onclick="signUp()">CREATE ACCOUNT</button>
+  <button type="button" class="secondary" onclick="show('home')">BACK</button>
+</section>
+
+<section id="register" class="screen">
+  <h2>Your Creator Profile</h2>
+  <label for="photo">Profile picture (optional)</label>
+  <input id="photo" type="file" accept="image/*">
+  <label for="role">I am joining as</label>
+  <select id="role" onchange="togglePrice()">
+    <option value="free">Creator (free collaborations)</option>
+    <option value="paid">Collaborator (paid collaborations)</option>
+  </select>
+  <div id="priceBox" style="display:none">
+    <label for="price">My price to accept a collaboration (KES)</label>
+    <input id="price" type="number" min="50" max="1000000" inputmode="numeric" placeholder="e.g. 5000" oninput="togglePrice()">
+    <p id="hint" class="small"></p>
+    <p class="small">Paid collaborators must add their YouTube channel link below.</p>
+  </div>
+  <label for="subs">YouTube subscribers (self-reported)</label>
+  <select id="subs">
+    <option value="">Choose a range</option><option>Under 1K</option><option>1K-10K</option><option>10K-100K</option><option>100K-1M</option><option>1M+</option>
+  </select>
+  <label for="name">Creator Name</label>
+  <input id="name" placeholder="Your creator name">
+  <label for="country">Country</label>
+  <input id="country" placeholder="Your country">
+  <label for="talent">Your Talent</label>
+  <select id="talent">
+    <option value="">Choose your talent</option><option>Singing</option><option>Music Production</option><option>Filmmaking</option><option>Acting</option><option>Dancing</option><option>Comedy</option><option>Gaming</option><option>Content Creation</option><option>Other</option>
+  </select>
+  <label for="yt">YouTube Channel Link (required for paid)</label>
+  <input id="yt" placeholder="https://youtube.com/@yourchannel">
+  <p class="small">Changing this link removes your Verified badge until it is checked again.</p>
+  <label for="bio">About Yourself</label>
+  <textarea id="bio" placeholder="Describe your creative work"></textarea>
+  <button type="button" onclick="saveProfile()">SAVE PROFILE</button>
+  <button type="button" class="secondary" onclick="show('discover')">BACK</button>
+  <p class="small">Demonstration version. Do not enter sensitive personal information.</p>
+</section>
+
+<section id="myProfile" class="screen">
+  <h2>My Creator Profile</h2>
+  <div id="myBox" class="box"></div>
+  <div id="verifyBox" class="box" style="display:none">
+    <h3>Get your Verified badge</h3>
+    <p>1. Copy this code:</p>
+    <div id="vcode" class="code"></div>
+    <p>2. Paste it anywhere in your YouTube channel description (About section).</p>
+    <p>3. Trend Collabo checks your channel and adds the badge. Keep the code in your description.</p>
+  </div>
+  <button type="button" class="secondary" onclick="editProfile()">EDIT PROFILE</button>
+  <button type="button" class="secondary" onclick="deleteProfile()">DELETE PROFILE</button>
+</section>
+
+<section id="discover" class="screen">
+  <h2>Discover Creators</h2>
+  <input id="search" placeholder="Search creators..." oninput="renderList()">
+  <select id="fTalent" onchange="renderList()">
+    <option value="All">All Talents</option><option>Singing</option><option>Music Production</option><option>Filmmaking</option><option>Acting</option><option>Dancing</option><option>Comedy</option><option>Gaming</option><option>Content Creation</option><option>Other</option>
+  </select>
+  <select id="fType" onchange="renderList()">
+    <option value="all">Free and paid collaborators</option>
+    <option value="free">Free collaborations only</option>
+    <option value="paid">Paid collaborators only</option>
+    <option value="verified">Verified channels only</option>
+  </select>
+  <div id="list"></div>
+</section>
+
+<section id="creatorProfile" class="screen">
+  <h2>Creator Profile</h2>
+  <div id="viewBox" class="box"></div>
+  <button type="button" onclick="openRequest()">REQUEST COLLABORATION</button>
+  <button type="button" class="secondary" onclick="show('discover')">BACK TO CREATORS</button>
+</section>
+
+<section id="requestPage" class="screen">
+  <h2>Request Collaboration</h2>
+  <p id="rTarget"></p>
+  <div id="rInfo"></div>
+  <label for="rMsg">Your YouTube Collaboration Idea</label>
+  <textarea id="rMsg" maxlength="1000" placeholder="Describe the video you want to create together..."></textarea>
+  <button type="button" onclick="sendRequest()">SEND REQUEST</button>
+  <button type="button" class="secondary" onclick="show('creatorProfile')">BACK</button>
+</section>
+
+<section id="requests" class="screen">
+  <h2>Requests to me</h2>
+  <div id="inList"></div>
+  <h2>Requests I sent</h2>
+  <div id="outList"></div>
+  <button type="button" onclick="loadRequests()">REFRESH</button>
+</section>
+
+<section id="payments" class="screen">
+  <h2>Payments</h2>
+  <div id="payList"></div>
+  <button type="button" onclick="loadPayments()">REFRESH</button>
+</section>
+
+<section id="chats" class="screen">
+  <h2>My Chats</h2>
+  <p class="small">A chat opens after a collaboration request is accepted.</p>
+  <div id="chatList"></div>
+</section>
+
+<section id="chat" class="screen">
+  <h2 id="chatTitle"></h2>
+  <div id="chatBox" class="box" style="max-height:340px;overflow-y:auto"></div>
+  <textarea id="chatInput" maxlength="1000" placeholder="Type a message..."></textarea>
+  <button type="button" onclick="sendMessage()">SEND</button>
+  <button type="button" class="secondary" onclick="closeChat()">BACK TO CHATS</button>
+  <p class="small">Keep payments inside Trend Collabo. Never send money or card details in chat.</p>
+</section>
+
+<footer>Trend Collabo — Connect. Collaborate. Grow.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const sb = (function () {
+  try { return window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY); }
+  catch (e) { return null; }
+})();
+const COLS = "id,user_id,creator_name,country,talent,youtube_link,bio,avatar_url,is_paid,price_kes,subscribers,verified";
+const NOBIO = "No description added.";
+let user = null, me = null, cur = null, creators = [], chat = null, timer = null;
+
+const kes = n => "KES " + Number(n).toLocaleString("en-KE");
+const fee = n => Math.floor((n * 10 + 50) / 100);
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function btn(text, fn, cls) {
+  const b = el("button", text, cls);
+  b.type = "button";
+  b.onclick = fn;
+  return b;
+}
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.style.display = "none");
+  $(id).style.display = "block";
+  $("nav").style.display = user ? "grid" : "none";
+  window.scrollTo(0, 0);
+}
+function buildNav() {
+  const nav = $("nav");
+  nav.innerHTML = "";
+  [["PROFILE", openMine], ["DISCOVER", () => show("discover")], ["REQUESTS", openRequests],
+   ["PAYMENTS", openPayments], ["CHATS", openChats], ["LOG OUT", logOut]].forEach(function (x) {
+    const b = btn(x[0], x[1], x[0] === "LOG OUT" ? "secondary" : "");
+    if (x[0] === "REQUESTS") b.id = "navReq";
+    nav.appendChild(b);
+  });
+}
+function safeUrl(t) {
+  t = (t || "").trim();
+  if (!t) return "";
+  if (!/^https?:\/\//i.test(t)) t = "https://" + t;
+  try { return new URL(t).href; } catch (e) { return ""; }
+}
+const isYt = l => /^https?:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be)\//i.test(l);
+
+async function testDb() {
+  if (!sb) return alert("Supabase is not set up. Check config.js.");
+  const r = await sb.from("profiles").select("id").limit(1);
+  alert(r.error ? "Database connection failed: " + r.error.message : "SUCCESS! Connected to Supabase.");
+}
+
+function chooseLang() {
+  const m = {
+    English: ["Welcome to Trend Collabo!", "Meet creators and collaborate on YouTube content."],
+    Kiswahili: ["Karibu Trend Collabo!", "Kutana na wabunifu na mshirikiane kutengeneza maudhui ya YouTube."],
+    French: ["Bienvenue sur Trend Collabo !", "Rencontrez des créateurs et collaborez sur YouTube."],
+    Spanish: ["¡Bienvenido a Trend Collabo!", "Conoce creadores y colabora en YouTube."],
+    Arabic: ["مرحباً بك في Trend Collabo!", "تواصل مع المبدعين وتعاون معهم على يوتيوب."]
+  };
+  const l = $("lang").value;
+  $("wTitle").textContent = m[l][0];
+  $("wText").textContent = m[l][1];
+  $("wTitle").dir = $("wText").dir = l === "Arabic" ? "rtl" : "ltr";
+  show("welcome");
+}
+
+/* ---------- accounts ---------- */
+async function init() {
+  if (!sb) return;
+  const { data } = await sb.auth.getSession();
+  user = data.session ? data.session.user : null;
+  if (user) { await loadMine(); badge(); show("home"); }
+}
+async function afterWelcome() {
+  if (!sb) return alert("Supabase is not set up. Check config.js.");
+  if (!user) return show("auth");
+  await loadMine();
+  openMine();
+}
+async function signUp() {
+  const email = $("email").value.trim(), password = $("pass").value;
+  if (!email || password.length < 6) return alert("Enter your email and a password of at least 6 characters.");
+  const { data, error } = await sb.auth.signUp({ email, password });
+  if (error) return alert("Could not create account: " + error.message);
+  if (!data.session) return alert("Account created. Check your email to confirm it, then log in.");
+  user = data.session.user;
+  await afterLogin();
+}
+async function logIn() {
+  const email = $("email").value.trim(), password = $("pass").value;
+  if (!email || !password) return alert("Enter your email and password.");
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) return alert("Could not log in: " + error.message);
+  user = data.user;
+  await afterLogin();
+}
+async function afterLogin() {
+  $("pass").value = "";
+  await loadMine();
+  await loadAll();
+  badge();
+  openMine();
+}
+async function logOut() {
+  clearInterval(timer);
+  chat = null;
+  await sb.auth.signOut();
+  user = null;
+  me = null;
+  show("home");
+}
+
+/* ---------- profiles ---------- */
+const toC = r => ({
+  id: r.id, uid: r.user_id, name: r.creator_name || "", country: r.country || "",
+  talent: r.talent || "", yt: r.youtube_link || "", bio: r.bio || NOBIO,
+  av: r.avatar_url || "", paid: !!r.is_paid && !!r.price_kes, price: r.price_kes,
+  subs: r.subscribers || "", ok: !!r.verified
+});
+async function loadAll() {
+  if (!sb) return;
+  const { data, error } = await sb.from("profiles").select(COLS);
+  if (error) return alert("Could not load creators: " + error.message);
+  creators = data.map(toC);
+  renderList();
+}
+async function loadMine() {
+  me = null;
+  if (!user) return;
+  const { data, error } = await sb.from("profiles").select(COLS).eq("user_id", user.id).maybeSingle();
+  if (!error && data) me = toC(data);
+}
+function avatar(c, size) {
+  const prefix = SUPABASE_URL + "/storage/v1/object/public/avatars/";
+  let e;
+  if (c.av && c.av.indexOf(prefix) === 0) {
+    e = document.createElement("img");
+    e.src = c.av;
+    e.alt = c.name;
+  } else {
+    e = el("div", (c.name || "?").charAt(0).toUpperCase());
+    e.style.cssText = "display:flex;align-items:center;justify-content:center;background:#333;font-weight:bold;font-size:" + Math.round(size / 2) + "px";
+  }
+  e.style.width = e.style.height = size + "px";
+  e.style.borderRadius = "50%";
+  e.style.objectFit = "cover";
+  return e;
+}
+const roleText = c => c.paid ? "Paid collaborator: " + kes(c.price) : "Open to free collaborations";
+const subsText = c => c.subs ? "Subscribers: " + c.subs + " (self-reported)" : "Subscribers: not added";
+const okText = c => c.ok ? "✔ Verified channel owner" : (c.paid ? "Channel not verified yet" : "");
+
+function ytLink(c) {
+  const link = safeUrl(c.yt), p = document.createElement("p");
+  if (!link) { p.textContent = "YouTube: not added"; return p; }
+  const a = el("a", "Open YouTube channel");
+  a.href = link;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  p.appendChild(a);
+  return p;
+}
+function renderProfile(boxId, c) {
+  const b = $(boxId);
+  b.innerHTML = "";
+  b.appendChild(avatar(c, 110));
+  b.appendChild(el("h3", c.name));
+  b.appendChild(el("p", roleText(c), c.paid ? "price" : ""));
+  if (okText(c)) b.appendChild(el("p", okText(c), c.ok ? "ok" : "warn"));
+  b.appendChild(el("p", subsText(c)));
+  b.appendChild(el("p", "Talent: " + c.talent));
+  b.appendChild(el("p", "Country: " + c.country));
+  b.appendChild(el("p", "About: " + c.bio));
+  b.appendChild(ytLink(c));
+}
+function togglePrice() {
+  $("priceBox").style.display = $("role").value === "paid" ? "block" : "none";
+  const p = parseInt($("price").value, 10);
+  $("hint").textContent = (!p || p < 50)
+    ? "Trend Collabo keeps a 10% fee. You receive 90%."
+    : "Customer pays " + kes(p) + ". Fee: " + kes(fee(p)) + ". You receive: " + kes(p - fee(p)) + ".";
+}
+function resizeImage(file) {
+  return new Promise(function (resolve, reject) {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      const s = Math.min(1, 400 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s);
+      c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error("Could not process the image.")), "image/jpeg", 0.85);
+    };
+    img.onerror = () => reject(new Error("This file is not a valid image."));
+    img.src = url;
+  });
+}
+async function saveProfile() {
+  if (!user) return show("auth");
+  const v = id => $(id).value.trim();
+  const raw = v("yt"), link = safeUrl(raw);
+  if (raw && !link) return alert("That YouTube link does not look valid.");
+  const paid = $("role").value === "paid";
+  let price = null;
+  if (paid) {
+    price = parseInt($("price").value, 10);
+    if (!price || price < 50 || price > 1000000) return alert("Enter your price in KES, between 50 and 1,000,000.");
+    if (!link || !isYt(link)) return alert("Paid collaborators must add a real YouTube channel link, such as https://youtube.com/@yourchannel");
+  }
+  const row = {
+    creator_name: v("name"), country: v("country"), talent: v("talent"),
+    youtube_link: link, bio: v("bio"), is_paid: paid, price_kes: price,
+    subscribers: v("subs") || null
+  };
+  if (!row.creator_name || !row.country || !row.talent) return alert("Enter your name, country and talent.");
+
+  const file = $("photo").files[0];
+  if (file) {
+    try {
+      const blob = await resizeImage(file);
+      const path = user.id + "/avatar.jpg";
+      const up = await sb.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
+      if (up.error) return alert("Could not upload the photo: " + up.error.message);
+      row.avatar_url = sb.storage.from("avatars").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+    } catch (e) { return alert(e.message); }
+  }
+
+  let r;
+  if (me) {
+    r = await sb.from("profiles").update(row).eq("id", me.id).select(COLS).single();
+  } else {
+    row.user_id = user.id;
+    r = await sb.from("profiles").insert(row).select(COLS).single();
+  }
+  if (r.error) return alert("Could not save: " + r.error.message);
+  me = toC(r.data);
+  await loadAll();
+  openMine();
+}
+function editProfile() {
+  if (!me) return;
+  $("name").value = me.name;
+  $("country").value = me.country;
+  $("talent").value = me.talent;
+  $("yt").value = me.yt;
+  $("bio").value = me.bio === NOBIO ? "" : me.bio;
+  $("photo").value = "";
+  $("role").value = me.paid ? "paid" : "free";
+  $("price").value = me.price || "";
+  $("subs").value = me.subs;
+  togglePrice();
+  show("register");
+}
+async function deleteProfile() {
+  if (!me || !confirm("Delete your profile? This cannot be undone.")) return;
+  const { error } = await sb.from("profiles").delete().eq("id", me.id);
+  if (error) return alert("Could not delete: " + error.message);
+  me = null;
+  await loadAll();
+  show("discover");
+}
+async function openMine() {
+  if (!user) return show("auth");
+  if (!me) {
+    ["name", "country", "talent", "yt", "bio", "price", "subs", "photo"].forEach(id => $(id).value = "");
+    $("role").value = "free";
+    togglePrice();
+    return show("register");
+  }
+  renderProfile("myBox", me);
+  $("verifyBox").style.display = "none";
+  show("myProfile");
+  if (me.paid && !me.ok) {
+    const { data } = await sb.rpc("my_verify_code");
+    if (data) {
+      $("vcode").textContent = data;
+      $("verifyBox").style.display = "block";
+    }
+  }
+}
+function renderList() {
+  const q = $("search").value.trim().toLowerCase(), t = $("fTalent").value, ty = $("fType").value;
+  const list = $("list");
+  list.innerHTML = "";
+  const m = creators.filter(function (c) {
+    const text = (c.name + " | " + c.country + " | " + c.talent).toLowerCase();
+    const okType = ty === "all" || (ty === "paid" && c.paid) || (ty === "free" && !c.paid) || (ty === "verified" && c.ok);
+    return text.includes(q) && (t === "All" || c.talent === t) && okType;
+  });
+  if (!m.length) { list.textContent = "No creators found."; return; }
+  m.forEach(function (c) {
+    const card = el("div", "", "box");
+    card.appendChild(avatar(c, 64));
+    card.appendChild(el("h3", c.name));
+    card.appendChild(el("p", roleText(c), c.paid ? "price" : ""));
+    if (okText(c)) card.appendChild(el("p", okText(c), c.ok ? "ok" : "warn"));
+    card.appendChild(el("p", "Talent: " + c.talent));
+    card.appendChild(el("p", subsText(c), "small"));
+    card.appendChild(el("p", "Country: " + c.country));
+    card.appendChild(btn("VIEW PROFILE", function () {
+      cur = c;
+      renderProfile("viewBox", c);
+      show("creatorProfile");
+    }));
+    list.appendChild(card);
+  });
+}
+
+/* ---------- requests ---------- */
+function openRequest() {
+  if (!cur) return;
+  if (!user) { alert("Log in first to send a collaboration request."); return show("auth"); }
+  if (!me) { alert("Create your own profile first."); return show("register"); }
+  if (cur.uid === user.id) return alert("This is your own profile.");
+  if (!cur.uid) return alert("This profile has no account behind it, so it cannot receive requests.");
+  $("rTarget").textContent = "Sending a request to " + cur.name;
+  const info = $("rInfo");
+  info.innerHTML = "";
+  if (cur.paid) {
+    info.appendChild(el("p", "Their price: " + kes(cur.price), "price"));
+    info.appendChild(el("p", okText(cur), cur.ok ? "ok" : "warn"));
+    info.appendChild(ytLink(cur));
+    info.appendChild(el("p", "Check their channel before you send. If they accept, you will be asked to pay. Payments are not switched on yet, so no money is taken.", "small"));
+  } else {
+    info.appendChild(el("p", "This creator is open to free collaborations.", "price"));
+  }
+  $("rMsg").value = "";
+  show("requestPage");
+}
+async function sendRequest() {
+  const message = $("rMsg").value.trim();
+  if (!message) return alert("Please describe your collaboration idea.");
+  const { error } = await sb.from("collab_requests").insert({
+    to_user: cur.uid, from_name: me.name, to_name: cur.name, message: message
+  });
+  if (error) return alert("Could not send: " + error.message);
+  alert("Request sent!");
+  openRequests();
+}
+const statusText = s => ({ pending: "Waiting for an answer", accepted: "Accepted", declined: "Declined" })[s] || s;
+const payText = s => ({ awaiting: "Awaiting payment", paid: "Paid, payout pending", paid_out: "Paid out", failed: "Payment failed", refunded: "Refunded" })[s] || s;
+
+async function openRequests() {
+  if (!user) return show("auth");
+  show("requests");
+  await loadRequests();
+}
+async function loadRequests() {
+  const { data, error } = await sb.from("collab_requests")
+    .select("id,from_user,to_user,from_name,to_name,message,status,created_at,price_kes")
+    .order("created_at", { ascending: false });
+  if (error) return alert("Could not load requests: " + error.message);
+  const pr = await sb.from("payments").select("request_id,status,payout_kes,fee_kes");
+  const pay = {};
+  if (!pr.error) pr.data.forEach(p => pay[p.request_id] = p);
+
+  const inL = $("inList"), outL = $("outList");
+  inL.innerHTML = outL.innerHTML = "";
+  const toMe = data.filter(r => r.to_user === user.id), fromMe = data.filter(r => r.from_user === user.id);
+  if (!toMe.length) inL.textContent = "No requests yet.";
+  if (!fromMe.length) outL.textContent = "You have not sent any requests.";
+
+  toMe.forEach(function (r) {
+    const c = el("div", "", "box");
+    c.appendChild(el("h3", "From " + r.from_name));
+    c.appendChild(el("p", r.message));
+    if (r.price_kes) c.appendChild(el("p", "Price: " + kes(r.price_kes), "price"));
+    c.appendChild(el("p", statusText(r.status), "status"));
+    const p = pay[r.id];
+    if (p) {
+      c.appendChild(el("p", "Payment: " + payText(p.status), "status"));
+      c.appendChild(el("p", "You receive " + kes(p.payout_kes) + " after the Trend Collabo fee of " + kes(p.fee_kes) + ".", "small"));
+    }
+    if (r.status === "pending") {
+      c.appendChild(btn("ACCEPT", () => answer(r.id, "accepted")));
+      c.appendChild(btn("DECLINE", () => answer(r.id, "declined"), "secondary"));
+    }
+    inL.appendChild(c);
+  });
+  fromMe.forEach(function (r) {
+    const c = el("div", "", "box");
+    c.appendChild(el("h3", "To " + r.to_name));
+    c.appendChild(el("p", r.message));
+    if (r.price_kes) c.appendChild(el("p", "Price: " + kes(r.price_kes), "price"));
+    c.appendChild(el("p", statusText(r.status), "status"));
+    const p = pay[r.id];
+    if (p) {
+      c.appendChild(el("p", "Payment: " + payText(p.status), "status"));
+      if (p.status === "awaiting") {
+        const b = btn("PAY NOW (M-PESA COMING SOON)", function () {});
+        b.disabled = true;
+        c.appendChild(b);
+      }
+    } else if (r.status === "accepted") {
+      c.appendChild(el("p", "They accepted. Open Chats to talk.", "small"));
+    }
+    outL.appendChild(c);
+  });
+  badge();
+}
+async function answer(id, status) {
+  const r = await sb.from("collab_requests").update({ status: status }).eq("id", id).select("id");
+  if (r.error) return alert("Could not update: " + r.error.message);
+  if (!r.data || !r.data.length) alert("Nothing changed. The request may already be answered, or this account may not answer it.");
+  await loadRequests();
+}
+async function badge() {
+  const b = $("navReq");
+  if (!b || !sb || !user) return;
+  const { count, error } = await sb.from("collab_requests")
+    .select("id", { count: "exact", head: true }).eq("to_user", user.id).eq("status", "pending");
+  b.textContent = (!error && count > 0) ? "REQUESTS (" + count + ")" : "REQUESTS";
+}
+
+/* ---------- payments ---------- */
+async function openPayments() {
+  if (!user) return show("auth");
+  show("payments");
+  await loadPayments();
+}
+async function loadPayments() {
+  const list = $("payList");
+  const { data, error } = await sb.from("payments")
+    .select("created_at,payer_user,payer_name,payee_name,amount_kes,fee_kes,payout_kes,status")
+    .order("created_at", { ascending: false });
+  if (error) return alert("Could not load payments: " + error.message);
+  list.innerHTML = "";
+  if (!data.length) { list.textContent = "No payments yet."; return; }
+  data.forEach(function (p) {
+    const mine = p.payer_user === user.id, c = el("div", "", "box");
+    c.appendChild(el("h3", mine ? "You pay " + p.payee_name : "From " + p.payer_name));
+    c.appendChild(el("p", new Date(p.created_at).toLocaleDateString(), "small"));
+    c.appendChild(el("p", "Amount: " + kes(p.amount_kes)));
+    c.appendChild(el("p", "Trend Collabo fee (10%): " + kes(p.fee_kes)));
+    c.appendChild(el("p", (mine ? "Collaborator receives: " : "You receive: ") + kes(p.payout_kes), "price"));
+    c.appendChild(el("p", payText(p.status), "status"));
+    list.appendChild(c);
+  });
+}
+
+/* ---------- chat ---------- */
+async function openChats() {
+  if (!user) return show("auth");
+  clearInterval(timer);
+  chat = null;
+  show("chats");
+  const list = $("chatList");
+  list.textContent = "Loading...";
+  const { data, error } = await sb.from("collab_requests")
+    .select("id,from_user,from_name,to_name").eq("status", "accepted")
+    .order("created_at", { ascending: false });
+  if (error) { list.textContent = ""; return alert("Could not load chats: " + error.message); }
+  list.innerHTML = "";
+  if (!data.length) { list.textContent = "No chats yet."; return; }
+  data.forEach(function (r) {
+    const other = r.from_user === user.id ? r.to_name : r.from_name;
+    list.appendChild(btn("CHAT WITH " + other, () => openChat(r.id, other)));
+  });
+}
+async function openChat(id, name) {
+  chat = { id: id, name: name };
+  $("chatTitle").textContent = "Chat with " + name;
+  show("chat");
+  await loadMessages();
+  clearInterval(timer);
+  timer = setInterval(loadMessages, 10000);
+}
+function closeChat() {
+  clearInterval(timer);
+  chat = null;
+  openChats();
+}
+async function loadMessages() {
+  if (!chat || $("chat").style.display !== "block") return;
+  const { data, error } = await sb.from("messages").select("sender,body")
+    .eq("request_id", chat.id).order("created_at", { ascending: true });
+  if (error) return;
+  const box = $("chatBox");
+  box.innerHTML = "";
+  if (!data.length) box.textContent = "No messages yet. Say hello!";
+  data.forEach(function (m) {
+    const mine = m.sender === user.id;
+    box.appendChild(el("p", (mine ? "You" : chat.name) + ": " + m.body, mine ? "price" : ""));
+  });
+  box.scrollTop = box.scrollHeight;
+}
+async function sendMessage() {
+  const body = $("chatInput").value.trim();
+  if (!body || !chat) return;
+  const { error } = await sb.from("messages").insert({ request_id: chat.id, body: body });
+  if (error) return alert("Could not send: " + error.message);
+  $("chatInput").value = "";
+  await loadMessages();
+}
+
+buildNav();
+show("home");
+togglePrice();
+loadAll();
+init();
+setInterval(badge, 30000);
+</script>
+</body>
+</html>
